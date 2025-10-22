@@ -2,7 +2,9 @@ import { Route, Routes } from 'react-router-dom'
 import { Toaster } from 'sonner'
 
 import Sidebar from './components/Sidebar'
+import ApplicationsPage from './pages/ApplicationsPage'
 import HomePage from './pages/HomePage'
+import ZonesPage from './pages/ZonesPage'
 
 const App = () => {
   return (
@@ -13,6 +15,8 @@ const App = () => {
         <div className='xl:col-span-10 lg:col-span-9 md:col-span-3 p-8'>
           <Routes>
             <Route path='/' element={<HomePage />} />
+            <Route path='/zones' element={<ZonesPage />} />
+            <Route path='/zones/:zoneId/applications' element={<ApplicationsPage />} />
           </Routes>
         </div>
       </div>

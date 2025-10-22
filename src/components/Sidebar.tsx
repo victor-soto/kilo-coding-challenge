@@ -10,6 +10,9 @@ const Sidebar = () => {
         <NavLink to='/' className='flex items-center space-x-2'>
           <h1 className='text-lg'>Zones</h1>
         </NavLink>
+        <NavLink to='/zones' className='flex items-center space-x-2'>
+          <h1 className='text-lg'>Zones Optimized</h1>
+        </NavLink>
       </div>
     </div>
   )
