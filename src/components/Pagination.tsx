@@ -18,6 +18,48 @@ interface PaginationProps {
   pageSizeOptions?: number[]
 }
 
+// Generate page numbers to display
+const generatePageNumbers = (pages: number, maxPageNumbers: number, currentPage: number) => {
+  const pageNumbers: (number | string)[] = []
+  const showEllipsis = pages > maxPageNumbers
+
+  if (!showEllipsis) {
+    // Show all pages if total is small
+    return Array.from({ length: pages }, (_, i) => i + 1)
+  }
+
+  // Always show first page
+  pageNumbers.push(1)
+
+  // Calculate start and end range around current page
+  const start = Math.max(2, currentPage - 1)
+  const end = Math.min(pages - 1, currentPage + 1)
+
+  // Add ellipsis before start if needed
+  if (start > 2) {
+    pageNumbers.push('...')
+  }
+
+  // Add pages around current page
+  for (let i = start; i <= end; i++) {
+    if (i !== 1 && i !== pages) {
+      pageNumbers.push(i)
+    }
+  }
+
+  // Add ellipsis after end if needed
+  if (end < pages - 1) {
+    pageNumbers.push('...')
+  }
+
+  // Always show last page if not already included
+  if (pages > 1) {
+    pageNumbers.push(pages)
+  }
+
+  return pageNumbers
+}
+
 const Pagination = ({
   pages,
   onPageChange,
@@ -38,47 +80,7 @@ const Pagination = ({
     setInputPage(currentPage)
   }, [currentPage])
 
-  // Generate page numbers to display
-  const generatePageNumbers = () => {
-    const pageNumbers: (number | string)[] = []
-    const showEllipsis = pages > maxPageNumbers
-
-    if (!showEllipsis) {
-      // Show all pages if total is small
-      return Array.from({ length: pages }, (_, i) => i + 1)
-    }
-
-    // Always show first page
-    pageNumbers.push(1)
-
-    // Calculate start and end range around current page
-    const start = Math.max(2, currentPage - 1)
-    const end = Math.min(pages - 1, currentPage + 1)
-
-    // Add ellipsis before start if needed
-    if (start > 2) {
-      pageNumbers.push('...')
-    }
-
-    // Add pages around current page
-    for (let i = start; i <= end; i++) {
-      if (i !== 1 && i !== pages) {
-        pageNumbers.push(i)
-      }
-    }
-
-    // Add ellipsis after end if needed
-    if (end < pages - 1) {
-      pageNumbers.push('...')
-    }
-
-    // Always show last page if not already included
-    if (pages > 1) {
-      pageNumbers.push(pages)
-    }
-
-    return pageNumbers
-  }
+  const pageNumbers = generatePageNumbers(pages, maxPageNumbers, currentPage)
 
   const handlePageClick = (page: number) => {
     if (page !== Number(currentPage) && !loading) {
@@ -169,42 +171,40 @@ const Pagination = ({
 
           {/* Show some page numbers on medium screens */}
           <div className='hidden sm:flex lg:hidden items-center space-x-1'>
-            {generatePageNumbers()
-              .slice(0, 5)
-              .map((pageNum, index) => {
-                if (pageNum === '...') {
-                  return (
-                    <span
-                      key={`ellipsis-${index}`}
-                      className='inline-flex items-center px-2 py-2 text-sm font-medium text-gray-400'
-                    >
-                      <EllipsisHorizontalIcon className='h-4 w-4' />
-                    </span>
-                  )
-                }
-
-                const page = pageNum as number
-                const isActive = page === Number(currentPage)
-
+            {pageNumbers.slice(0, 5).map((pageNum, index) => {
+              if (pageNum === '...') {
                 return (
-                  <button
-                    key={page}
-                    onClick={() => handlePageClick(page)}
-                    disabled={loading}
-                    className={`inline-flex items-center justify-center w-8 h-8 text-sm font-medium rounded-md transition-colors duration-200 ${
-                      isActive
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : loading
-                          ? 'text-gray-300 bg-gray-50 cursor-not-allowed'
-                          : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 hover:border-gray-400'
-                    }`}
-                    aria-label={`Go to page ${page}`}
-                    aria-current={isActive ? 'page' : undefined}
+                  <span
+                    key={`ellipsis-${index}`}
+                    className='inline-flex items-center px-2 py-2 text-sm font-medium text-gray-400'
                   >
-                    {page}
-                  </button>
+                    <EllipsisHorizontalIcon className='h-4 w-4' />
+                  </span>
                 )
-              })}
+              }
+
+              const page = pageNum as number
+              const isActive = page === Number(currentPage)
+
+              return (
+                <button
+                  key={page}
+                  onClick={() => handlePageClick(page)}
+                  disabled={loading}
+                  className={`inline-flex items-center justify-center w-8 h-8 text-sm font-medium rounded-md transition-colors duration-200 ${
+                    isActive
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : loading
+                        ? 'text-gray-300 bg-gray-50 cursor-not-allowed'
+                        : 'text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 hover:border-gray-400'
+                  }`}
+                  aria-label={`Go to page ${page}`}
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  {page}
+                </button>
+              )
+            })}
           </div>
 
           {/* Show current page prominently on small screens */}
@@ -297,7 +297,7 @@ const Pagination = ({
           {/* Page Numbers */}
           {showPageNumbers && (
             <div className='flex items-center space-x-1'>
-              {generatePageNumbers().map((pageNum, index) => {
+              {pageNumbers.map((pageNum, index) => {
                 if (pageNum === '...') {
                   return (
                     <span

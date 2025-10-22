@@ -18,11 +18,11 @@ const Modal = ({ isOpen, onClose, title, children, size = 'md' }: ModalProps) =>
     }
     if (isOpen) {
       document.addEventListener('keydown', handleEsc)
-      document.body.style.overflow = 'hidden'
+      document.body.classList.add('overflow-hidden')
     }
     return () => {
       document.removeEventListener('keydown', handleEsc)
-      document.body.style.overflow = 'unset'
+      document.body.classList.remove('overflow-hidden')
     }
   }, [isOpen, onClose])
 
